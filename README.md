@@ -84,6 +84,13 @@ python -m pytest                # tests for the loader
 python scripts/export_marts.py  # marts -> data/export/*.parquet and *.csv
 ```
 
+Run the five business questions:
+
+```powershell
+dbt compile --select analysis
+python scripts/run_analysis.py       # all, or e.g. `python scripts/run_analysis.py 03`
+```
+
 Then follow [docs/powerbi_guide.md](docs/powerbi_guide.md) and
 [docs/excel_guide.md](docs/excel_guide.md).
 
@@ -112,7 +119,24 @@ Report screenshots go in [docs/screenshots/](docs/screenshots/).
 
 ## Findings
 
-To be written from the analysis results.
+From the queries in `analysis/` (revenue = item price + freight, canceled and unavailable
+orders excluded; monthly figures use January 2017 to August 2018, the months with complete data).
+
+1. **Growth came from more orders, not bigger baskets.** Revenue from January to August 2018
+   was BRL 8.59M against BRL 3.57M in the same months of 2017 (+140.4 %). Orders grew almost as
+   fast, from 22,562 to 53,531 (+137.3 %), while the average order value barely moved
+   (BRL 158.45 to 160.53). The strongest month was November 2017 with BRL 1.17M
+   (+53.3 % on October).
+
+2. **Late deliveries cost reviews, and quickly.** Orders delivered on or before the estimated
+   date average 4.29 stars, and 9.3 % of them get 1 or 2 stars. Being 1 to 3 days late drops the
+   average to 3.29 with 32.1 % low scores; more than 7 days late gives 1.70 stars and 79.3 % low
+   scores (95,830 reviewed, delivered orders).
+
+3. **Delivery reliability depends on the region.** 93.2 % of delivered orders arrive on time
+   overall, but only 78.6 % in Alagoas (AL, 397 orders, 24.5 days on average) and 82.6 % in
+   Maranhão (MA). São Paulo (SP), with 40,495 orders, reaches 95.5 % in 8.7 days. Rio de Janeiro
+   stands out as a large market below average: 12,353 orders at 87.9 % on time.
 
 ## Project structure
 
