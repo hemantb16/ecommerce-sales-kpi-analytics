@@ -1,0 +1,15 @@
+# Data never goes to GitHub (dataset licence + size)
+data/
+*.duckdb
+*.duckdb.wal
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+.cache/
+
+# dbt build output
+target/
+logs/
+dbt_packages/

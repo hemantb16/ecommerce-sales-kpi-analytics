@@ -1,0 +1,9 @@
+# Kept in the repo (no secrets): dbt reads profiles.yml from the current folder first,
+# so nothing is written to ~/.dbt on C:. Run dbt from the repo root.
+olist_kpi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: data/olist.duckdb
+      threads: 4
