@@ -27,11 +27,13 @@ table fact_orders
 			    CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( DatesWithData ) )
 		formatString: #,0.00
 
-	/// (Total Revenue - Revenue LY) / Revenue LY; blank without a previous year.
+	/// (Total Revenue - Revenue LY) / Revenue LY; blank unless one year is selected and it has a previous year.
 	measure 'Revenue YoY Growth %' =
+			-- only meaningful for one year (or a month inside it); across all years it would
+			-- compare everything with a shifted copy of everything
 			VAR LY = [Revenue LY]
 			RETURN
-			    IF ( NOT ISBLANK ( LY ), DIVIDE ( [Total Revenue] - LY, LY ) )
+			    IF ( HASONEVALUE ( dim_date[year] ) && NOT ISBLANK ( LY ), DIVIDE ( [Total Revenue] - LY, LY ) )
 		formatString: 0.0%
 
 	/// Delivered orders that arrived on or before the estimated date / all delivered orders.

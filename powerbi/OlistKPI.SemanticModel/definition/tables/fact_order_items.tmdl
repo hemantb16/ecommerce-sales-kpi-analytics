@@ -7,17 +7,20 @@ table fact_order_items
 
 	/// Item Revenue for the 10 categories with the highest revenue.
 	measure 'Top 10 Category Revenue' =
-			-- blank outside the top 10, and visuals hide rows where the measure is blank
+			-- blank outside the top 10, and visuals hide rows where the measure is blank;
+			-- ISINSCOPE keeps the total row from showing all revenue
 			VAR Rnk = RANKX ( ALL ( dim_product[category] ), [Item Revenue] )
 			RETURN
-			    IF ( Rnk <= 10, [Item Revenue] )
+			    IF ( ISINSCOPE ( dim_product[category] ) && Rnk <= 10, [Item Revenue] )
 		formatString: #,0.00
 
 	/// Item Revenue for the 10 sellers with the highest revenue.
 	measure 'Top 10 Seller Revenue' =
-			VAR Rnk = RANKX ( ALL ( dim_seller[seller_id] ), [Item Revenue] )
+			-- ALL ( dim_seller ) ranks against every seller, even when the visual also shows
+			-- the seller's state (ranking by seller_id alone would rank within each state)
+			VAR Rnk = RANKX ( ALL ( dim_seller ), [Item Revenue] )
 			RETURN
-			    IF ( Rnk <= 10, [Item Revenue] )
+			    IF ( ISINSCOPE ( dim_seller[seller_id] ) && Rnk <= 10, [Item Revenue] )
 		formatString: #,0.00
 
 	column order_item_id

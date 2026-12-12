@@ -2,10 +2,10 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
   "name": "table_seller",
   "position": {
-    "x": 1020,
+    "x": 700,
     "y": 150,
     "z": 0,
-    "width": 240,
+    "width": 560,
     "height": 550
   },
   "visual": {

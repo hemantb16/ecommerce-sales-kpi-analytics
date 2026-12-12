@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue growth vs. previous year'"
+                  "Value": "'Growth vs. previous year (pick a year)'"
                 }
               }
             }
