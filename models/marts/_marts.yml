@@ -1,0 +1,25 @@
+version: 2
+
+models:
+  - name: fact_orders
+    description: >
+      Grain: one row per order. Items and payments are summed to the order before joining.
+      order_revenue = sum of item price + freight; payment_value = sum of all payments.
+      is_on_time is null for orders that were never delivered.
+
+  - name: fact_order_items
+    description: >
+      Grain: one row per order line (one product in one order). item_revenue = price + freight.
+      order_date, order_status and customer_id are copied from the order for slicing.
+
+  - name: dim_customer
+    description: One row per customer (a real person), with their latest known address.
+
+  - name: dim_product
+    description: One row per product, with its English category name.
+
+  - name: dim_seller
+    description: One row per seller.
+
+  - name: dim_date
+    description: One row per calendar day, without gaps, covering every order, delivery and estimated delivery date.
