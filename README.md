@@ -116,7 +116,16 @@ The loader has a pytest check for review comments with line breaks inside quotes
 
 ## Screenshots
 
-Report screenshots go in [docs/screenshots/](docs/screenshots/).
+Power BI report ([powerbi/OlistKPI.pbip](powerbi/OlistKPI.pbip)):
+
+**Revenue and orders**
+![Revenue and orders](docs/screenshots/01_revenue.png)
+
+**Delivery performance**
+![Delivery performance](docs/screenshots/02_delivery.png)
+
+**Categories and sellers**
+![Categories and sellers](docs/screenshots/03_categories.png)
 
 ## Findings
 
