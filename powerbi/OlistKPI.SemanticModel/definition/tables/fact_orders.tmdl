@@ -1,0 +1,161 @@
+table fact_orders
+
+	/// Item price + freight of orders that are not canceled or unavailable.
+	measure 'Total Revenue' =
+			CALCULATE ( SUM ( fact_orders[order_revenue] ), NOT fact_orders[order_status] IN {"canceled", "unavailable"} )
+		formatString: #,0.00
+
+	/// Number of orders that are not canceled or unavailable.
+	measure 'Orders' =
+			CALCULATE ( COUNTROWS ( fact_orders ), NOT fact_orders[order_status] IN {"canceled", "unavailable"} )
+		formatString: #,0
+
+	/// Average order value: Total Revenue / Orders.
+	measure 'AOV' =
+			DIVIDE ( [Total Revenue], [Orders] )
+		formatString: #,0.00
+
+	/// Total Revenue for the same dates one year earlier.
+	measure 'Revenue LY' =
+			-- same dates one year earlier, but only up to the last order, so a part-year is
+			-- compared with the same part of the year before
+			VAR LastOrder =
+			    CALCULATE ( MAX ( fact_orders[order_date] ), REMOVEFILTERS (), NOT fact_orders[order_status] IN {"canceled", "unavailable"} )
+			VAR DatesWithData =
+			    FILTER ( VALUES ( dim_date[date_day] ), dim_date[date_day] <= LastOrder )
+			RETURN
+			    CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( DatesWithData ) )
+		formatString: #,0.00
+
+	/// (Total Revenue - Revenue LY) / Revenue LY; blank without a previous year.
+	measure 'Revenue YoY Growth %' =
+			VAR LY = [Revenue LY]
+			RETURN
+			    IF ( NOT ISBLANK ( LY ), DIVIDE ( [Total Revenue] - LY, LY ) )
+		formatString: 0.0%
+
+	/// Delivered orders that arrived on or before the estimated date / all delivered orders.
+	measure 'On-time Rate' =
+			DIVIDE (
+			    CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_on_time] = TRUE () ),
+			    CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_delivered] = TRUE () )
+			)
+		formatString: 0.0%
+
+	/// Average review score (1-5) of orders with a review.
+	measure 'Average Review Score' =
+			AVERAGE ( fact_orders[review_score] )
+		formatString: 0.00
+
+	/// Average days from purchase to delivery, delivered orders only.
+	measure 'Average Delivery Days' =
+			AVERAGE ( fact_orders[delivery_days] )
+		formatString: 0.0
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column order_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column delivered_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: delivered_date
+
+	column estimated_delivery_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		summarizeBy: none
+		sourceColumn: estimated_delivery_date
+
+	column delivery_city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: delivery_city
+
+	column delivery_state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: delivery_state
+
+	column item_count
+		dataType: int64
+		summarizeBy: sum
+		sourceColumn: item_count
+
+	column items_price
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: items_price
+
+	column items_freight
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: items_freight
+
+	column order_revenue
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: order_revenue
+
+	column payment_value
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	column review_score
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column is_delivered
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	column delivery_days
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column is_on_time
+		dataType: boolean
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	column delivery_group
+		dataType: string
+		summarizeBy: none
+		sourceColumn: delivery_group
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(ExportFolder & "fact_orders.parquet")),
+					Typed = Table.TransformColumnTypes(Source, {{"order_id", type text}, {"customer_id", type text}, {"order_date", type date}, {"order_status", type text}, {"delivered_date", type date}, {"estimated_delivery_date", type date}, {"delivery_city", type text}, {"delivery_state", type text}, {"item_count", Int64.Type}, {"items_price", Currency.Type}, {"items_freight", Currency.Type}, {"order_revenue", Currency.Type}, {"payment_value", Currency.Type}, {"review_score", Int64.Type}, {"is_delivered", type logical}, {"delivery_days", Int64.Type}, {"is_on_time", type logical}, {"delivery_group", type text}})
+				in
+					Typed

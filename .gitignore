@@ -6,6 +6,7 @@ data/
 # Report files contain imported data
 *.pbix
 **/.pbi/cache.abf
+**/.pbi/localSettings.json
 *.xlsx
 
 # Python

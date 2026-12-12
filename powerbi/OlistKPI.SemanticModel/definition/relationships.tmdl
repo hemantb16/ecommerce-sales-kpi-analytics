@@ -1,0 +1,23 @@
+relationship rel_fact_orders_customer_id_dim_customer
+	fromColumn: fact_orders.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship rel_fact_orders_order_date_dim_date
+	fromColumn: fact_orders.order_date
+	toColumn: dim_date.date_day
+
+relationship rel_fact_order_items_customer_id_dim_customer
+	fromColumn: fact_order_items.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship rel_fact_order_items_order_date_dim_date
+	fromColumn: fact_order_items.order_date
+	toColumn: dim_date.date_day
+
+relationship rel_fact_order_items_product_id_dim_product
+	fromColumn: fact_order_items.product_id
+	toColumn: dim_product.product_id
+
+relationship rel_fact_order_items_seller_id_dim_seller
+	fromColumn: fact_order_items.seller_id
+	toColumn: dim_seller.seller_id

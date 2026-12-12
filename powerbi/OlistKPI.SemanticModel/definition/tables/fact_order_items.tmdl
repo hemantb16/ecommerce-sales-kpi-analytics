@@ -1,0 +1,93 @@
+table fact_order_items
+
+	/// Total Revenue at order-line level, for category and seller visuals.
+	measure 'Item Revenue' =
+			CALCULATE ( SUM ( fact_order_items[item_revenue] ), NOT fact_order_items[order_status] IN {"canceled", "unavailable"} )
+		formatString: #,0.00
+
+	/// Item Revenue for the 10 categories with the highest revenue.
+	measure 'Top 10 Category Revenue' =
+			-- blank outside the top 10, and visuals hide rows where the measure is blank
+			VAR Rnk = RANKX ( ALL ( dim_product[category] ), [Item Revenue] )
+			RETURN
+			    IF ( Rnk <= 10, [Item Revenue] )
+		formatString: #,0.00
+
+	/// Item Revenue for the 10 sellers with the highest revenue.
+	measure 'Top 10 Seller Revenue' =
+			VAR Rnk = RANKX ( ALL ( dim_seller[seller_id] ), [Item Revenue] )
+			RETURN
+			    IF ( Rnk <= 10, [Item Revenue] )
+		formatString: #,0.00
+
+	column order_item_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column order_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_number
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: order_item_number
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column order_status
+		dataType: string
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column customer_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: customer_id
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		summarizeBy: none
+		isHidden
+		sourceColumn: seller_id
+
+	column price
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: freight
+
+	column item_revenue
+		dataType: decimal
+		formatString: #,0.00
+		summarizeBy: none
+		sourceColumn: item_revenue
+
+	partition fact_order_items = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(ExportFolder & "fact_order_items.parquet")),
+					Typed = Table.TransformColumnTypes(Source, {{"order_item_id", type text}, {"order_id", type text}, {"order_item_number", Int64.Type}, {"order_date", type date}, {"order_status", type text}, {"customer_id", type text}, {"product_id", type text}, {"seller_id", type text}, {"price", Currency.Type}, {"freight", Currency.Type}, {"item_revenue", Currency.Type}})
+				in
+					Typed

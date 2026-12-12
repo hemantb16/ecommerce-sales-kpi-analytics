@@ -1,8 +1,14 @@
 # Power BI report guide
 
-A 3-page report in Power BI Desktop on top of the exported star schema. You write the DAX
-measures yourself; this guide gives the model, the business definition of each measure and
-the page layout.
+A 3-page report in Power BI Desktop on top of the exported star schema.
+
+**Ready-made version:** [powerbi/OlistKPI.pbip](../powerbi/OlistKPI.pbip) is a Power BI
+Project (text files, no data). Open it in Power BI Desktop and click **Home → Refresh**. If the
+repo is not in `D:\Projects\ecommerce-sales-kpi-analytics`, change the `ExportFolder`
+parameter first (Transform data → Manage parameters). The measures with their DAX are in
+`powerbi/OlistKPI.SemanticModel/definition/tables/fact_orders.tmdl` and `fact_order_items.tmdl`.
+
+The rest of this guide explains how the report is built, step by step.
 
 Before you start, refresh the export:
 

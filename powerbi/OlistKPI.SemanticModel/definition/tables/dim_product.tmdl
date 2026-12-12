@@ -1,0 +1,25 @@
+table dim_product
+
+	column product_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category
+		dataType: string
+		summarizeBy: none
+		sourceColumn: category
+
+	column weight_g
+		dataType: int64
+		summarizeBy: none
+		sourceColumn: weight_g
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(ExportFolder & "dim_product.parquet")),
+					Typed = Table.TransformColumnTypes(Source, {{"product_id", type text}, {"category", type text}, {"weight_g", Int64.Type}})
+				in
+					Typed

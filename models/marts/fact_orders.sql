@@ -51,7 +51,15 @@ select
     case
         when orders.delivered_date is null then null
         else orders.delivered_date <= orders.estimated_delivery_date
-    end as is_on_time
+    end as is_on_time,
+    -- numbered so the groups sort in a sensible order in reports
+    case
+        when orders.delivered_date is null then '5. not delivered'
+        when orders.delivered_date <= orders.estimated_delivery_date then '1. on time'
+        when orders.delivered_date - orders.estimated_delivery_date <= 3 then '2. 1-3 days late'
+        when orders.delivered_date - orders.estimated_delivery_date <= 7 then '3. 4-7 days late'
+        else '4. more than 7 days late'
+    end as delivery_group
 from orders
 left join items on orders.order_id = items.order_id
 left join payments on orders.order_id = payments.order_id

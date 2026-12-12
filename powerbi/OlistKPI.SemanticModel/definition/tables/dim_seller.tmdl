@@ -1,0 +1,30 @@
+table dim_seller
+
+	column seller_id
+		dataType: string
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column zip_code_prefix
+		dataType: string
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+	column city
+		dataType: string
+		summarizeBy: none
+		sourceColumn: city
+
+	column state
+		dataType: string
+		summarizeBy: none
+		sourceColumn: state
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+					Source = Parquet.Document(File.Contents(ExportFolder & "dim_seller.parquet")),
+					Typed = Table.TransformColumnTypes(Source, {{"seller_id", type text}, {"zip_code_prefix", type text}, {"city", type text}, {"state", type text}})
+				in
+					Typed

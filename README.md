@@ -23,7 +23,7 @@ flowchart LR
     csv["9 Olist CSVs<br/>data/raw/"] -->|scripts/load_raw.py<br/>row count check| raw[("DuckDB<br/>raw schema")]
     raw --> stg["dbt staging<br/>7 views<br/>dataset-specific"]
     stg --> marts["dbt marts<br/>star schema<br/>6 tables"]
-    marts --> tests{{"dbt tests<br/>36 tests"}}
+    marts --> tests{{"dbt tests<br/>38 tests"}}
     marts --> analysis["analysis/<br/>5 SQL questions"]
     marts -->|scripts/export_marts.py| export["data/export/<br/>Parquet + CSV"]
     export --> pbi["Power BI report"]
@@ -91,7 +91,8 @@ dbt compile --select analysis
 python scripts/run_analysis.py       # all, or e.g. `python scripts/run_analysis.py 03`
 ```
 
-Then follow [docs/powerbi_guide.md](docs/powerbi_guide.md) and
+Power BI: open [powerbi/OlistKPI.pbip](powerbi/OlistKPI.pbip) in Power BI Desktop and click
+Refresh (details in [docs/powerbi_guide.md](docs/powerbi_guide.md)). Excel: follow
 [docs/excel_guide.md](docs/excel_guide.md).
 
 ## Test results
@@ -99,11 +100,11 @@ Then follow [docs/powerbi_guide.md](docs/powerbi_guide.md) and
 Full run from an empty database with `dbt build`:
 
 ```
-Done. PASS=48 WARN=1 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=49
+Done. PASS=50 WARN=1 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=51
 ```
 
-13 models and 36 tests: `unique` and `not_null` on every key, `relationships` from both facts
-to all dimensions, accepted values for order status and review score, a `non_negative` test on
+13 models and 38 tests: `unique` and `not_null` on every key, `relationships` from both facts
+to all dimensions, accepted values for order status, review score and delivery group, a `non_negative` test on
 prices, freight, revenue and payments, and a reconciliation of item revenue with payments.
 
 The one warning is intended. 98,362 orders reconcile to the cent and 1,024 differences have a
@@ -146,6 +147,7 @@ models/staging/     one model per source, the only Olist-specific code
 models/marts/       star schema and its tests (_marts.yml)
 tests/              reconciliation test and the non_negative generic test
 analysis/           the five business questions
+powerbi/            Power BI Project: semantic model (TMDL, with all DAX measures) and report
 docs/               Power BI guide, Excel guide, data quality notes, backlog
 ```
 
