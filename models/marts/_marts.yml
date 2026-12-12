@@ -6,20 +6,89 @@ models:
       Grain: one row per order. Items and payments are summed to the order before joining.
       order_revenue = sum of item price + freight; payment_value = sum of all payments.
       is_on_time is null for orders that were never delivered.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_id}
+      - name: order_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: order_status
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      - name: order_revenue
+        data_tests: [not_null, non_negative]
+      - name: payment_value
+        data_tests: [not_null, non_negative]
+      - name: review_score
+        data_tests:
+          - accepted_values:
+              arguments: {values: [1, 2, 3, 4, 5], quote: false}
 
   - name: fact_order_items
     description: >
       Grain: one row per order line (one product in one order). item_revenue = price + freight.
       order_date, order_status and customer_id are copied from the order for slicing.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('fact_orders'), field: order_id}
+      - name: customer_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_customer'), field: customer_id}
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_product'), field: product_id}
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('dim_seller'), field: seller_id}
+      - name: order_date
+        data_tests:
+          - relationships:
+              arguments: {to: ref('dim_date'), field: date_day}
+      - name: price
+        data_tests: [not_null, non_negative]
+      - name: freight
+        data_tests: [not_null, non_negative]
 
   - name: dim_customer
     description: One row per customer (a real person), with their latest known address.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
 
   - name: dim_product
     description: One row per product, with its English category name.
+    columns:
+      - name: product_id
+        data_tests: [unique, not_null]
 
   - name: dim_seller
     description: One row per seller.
+    columns:
+      - name: seller_id
+        data_tests: [unique, not_null]
 
   - name: dim_date
     description: One row per calendar day, without gaps, covering every order, delivery and estimated delivery date.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
