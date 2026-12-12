@@ -1,0 +1,15 @@
+version: 2
+
+# Raw tables loaded by scripts/load_raw.py. Only staging models may read these.
+sources:
+  - name: olist
+    schema: raw
+    tables:
+      - name: orders
+      - name: customers
+      - name: order_items
+      - name: order_payments
+      - name: order_reviews
+      - name: products
+      - name: sellers
+      - name: product_category_name_translation

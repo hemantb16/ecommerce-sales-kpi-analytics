@@ -52,7 +52,11 @@ python scripts/load_raw.py
 python -m pytest
 ```
 
-TODO: dbt build steps.
+Build the dbt models (run from the repo root, where `profiles.yml` is):
+
+```powershell
+dbt run
+```
 
 ## Test results
 
