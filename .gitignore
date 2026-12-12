@@ -3,6 +3,11 @@ data/
 *.duckdb
 *.duckdb.wal
 
+# Report files contain imported data
+*.pbix
+**/.pbi/cache.abf
+*.xlsx
+
 # Python
 .venv/
 __pycache__/
