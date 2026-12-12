@@ -46,7 +46,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Growth vs. previous year (pick a year)'"
+                  "Value": "'Growth vs. previous year (latest year unless picked)'"
                 }
               }
             }
