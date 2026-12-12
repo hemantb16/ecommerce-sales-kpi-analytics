@@ -44,7 +44,15 @@ python -m pip install -r requirements.txt
 dbt debug
 ```
 
-TODO: load and build steps.
+Load the CSVs into DuckDB (tables in the `raw` schema of `data/olist.duckdb`). The script
+stops with an error if a file is missing or a table's row count differs from its CSV:
+
+```powershell
+python scripts/load_raw.py
+python -m pytest
+```
+
+TODO: dbt build steps.
 
 ## Test results
 
